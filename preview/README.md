@@ -20,7 +20,7 @@ Use the HTTP preview URL. The page uses JavaScript modules and WebGL assets, whi
 - Original procedural ringed-planet geometry with 220,000 desktop / 100,000 phone particles, directional silver lighting, an ice-blue atmospheric rim, and correct front/back ring occlusion. Pointer movement produces a broad, velocity-sensitive swirling wake that gradually settles. Precession, pause, background-tab suspension, and reduced-motion support are retained.
 - Color portrait and English academic introduction, with three compact research directions integrated into About before recent updates.
 - Five selected research projects in a content-sized grid, with an aligned heading and first study, a narrower sticky introduction column, and a stacked phone layout. Original glyph/image hover effects and rich paper details are retained.
-- All 17 publications, with readable summaries, author information, resource links, and combined category/keyword filtering.
+- All publications, with readable summaries, author information, resource links, and combined category/keyword filtering.
 - Research background, community information, contact links, and responsive navigation.
 
 ## Main files

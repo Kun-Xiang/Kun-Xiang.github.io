@@ -2,6 +2,36 @@
 // PDF versions, evidence, and unresolved records: AUTHOR_AUDIT.md / author-audit.json.
 export const publications = [
   {
+    "id": "seechem",
+    "year": 2027,
+    "type": "conference",
+    "venue": "AAAI · 2027",
+    "name": "SeeChem",
+    "title": "SeeChem: A Diagnostic Benchmark for 3D Chemical Reasoning in Vision-Language Models",
+    "authors": [
+      "Mingxian Li",
+      "Kun Xiang",
+      "Xiao Dong",
+      "Haoyuan Li",
+      "Zhao Zhen-Hua",
+      "Jingbin Tan",
+      "Terry Jingchen Zhang",
+      "Haiyang Hu",
+      "Yangle Fang",
+      "Kunkun Liu",
+      "Changzheng Zhang",
+      "Dandan Tu",
+      "Xiaodan Liang"
+    ],
+    "summary": "Using the same molecules across tasks, SeeChem tests whether vision-language models can identify 3D spatial relations, apply chemical rules, and combine both to reach a conclusion.",
+    "links": [
+      [
+        "OpenReview",
+        "https://openreview.net/forum?id=gbVUCTrwj3"
+      ]
+    ]
+  },
+  {
     "id": "fetch-frame-focus",
     "year": 2026,
     "type": "conference",

@@ -1,4 +1,4 @@
-import { createHomeZoom } from "./vendor/orocoa/home/zoom.js";
+import { createHomeZoom } from "./vendor/orocoa/home/zoom.js?v=20261202";
 import {
   pointcloudReady,
   setPointcloudVisible,
@@ -63,7 +63,7 @@ function render() {
   if (!metrics) return;
   scheduled = 0;
   const progress = clamp(scrollY / metrics.travel);
-  const zoomVisible = zoom.render(progress * 0.84, reduced.matches);
+  zoom.render(progress * 0.84, reduced.matches);
   const fallback = reduced.matches || !prepared;
   home.style.opacity = fallback ? 1 - smooth(progress) : progress === 0 ? 1 : 0;
   home.inert = progress > 0.002;
@@ -77,7 +77,7 @@ function render() {
   );
   about.style.transform = `translate3d(0,${(1 - entry) * 22 - readingOffset}px,0)`;
   about.inert = entry < 0.999 || scrollY > metrics.end + metrics.height;
-  setPointcloudVisible(zoomVisible || progress < 0.002);
+  setPointcloudVisible(progress === 0);
   document.documentElement.dataset.chapter =
     progress === 0 ? "home" : progress < 1 ? "opening-transition" : "reading";
   updateChapter();
@@ -135,6 +135,5 @@ export const ready = Promise.all([
   pointcloudReady.catch(() => null),
 ]).then(() => {
   prepared = true;
-  zoom.prepare();
   measure();
 });

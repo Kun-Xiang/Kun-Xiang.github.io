@@ -9,11 +9,11 @@ const status = document.querySelector('#status');
 const stage = document.querySelector('#stage');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const ROTATION_SPEED = .045;
-const DESKTOP_POINT_BUDGET = 220000;
-const PHONE_POINT_BUDGET = 100000;
+const DESKTOP_POINT_BUDGET = 110000;
+const PHONE_POINT_BUDGET = 50000;
 let orbitTime = 0;
 let userPaused = reducedMotion.matches;
-export function setPointcloudPaused(value) { userPaused = value; if (value) leave(); }
+export function setPointcloudPaused(value) { userPaused = value; if (value) leave(); syncCanvasLoop(); }
 const INFLUENCE_SCALE = 1.2;
 const DISPLACEMENT_SCALE = .86;
 const RESTORE_RATE = 2.6;
@@ -29,10 +29,9 @@ let width = 1, height = 1, count = 0, yaw = -.48, lastTime = 0, sampleTime = 0, 
 let radius = 115 * INFLUENCE_SCALE, contextLost = false, animationFrame = 0;
 const modelView = new THREE.Matrix4();
 let homeVisible = true, presentationVisible = true;
-const frameListeners = new Set();
 const homeSection = document.querySelector('.homepage');
 function syncCanvasLoop() {
-  const active = (introAnimation || (homeVisible && presentationVisible)) && !document.hidden && !contextLost;
+  const active = (introAnimation || (homeVisible && presentationVisible)) && (!userPaused || introAnimation || !scatterSettled) && !document.hidden && !contextLost;
   if (!active) { cancelAnimationFrame(animationFrame); animationFrame = 0; leave(); }
   else if (stats.ready && !animationFrame) { lastTime = performance.now(); animationFrame = requestAnimationFrame(animate); }
 }
@@ -44,11 +43,6 @@ export function setPointcloudVisible(visible) {
   if (presentationVisible === visible) return;
   presentationVisible = visible;
   syncCanvasLoop();
-}
-
-export function onPointcloudFrame(listener) {
-  frameListeners.add(listener);
-  return () => frameListeners.delete(listener);
 }
 
 // Local, read-only diagnostics expose the actual offset buffer used by the shader.
@@ -224,7 +218,7 @@ function addPlanetLighting() {
 
 function resize() {
   width = stage.clientWidth; height = stage.clientHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, phone.matches ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, phone.matches ? 1.25 : 1.5));
   renderer.setSize(width, height, false);
   const nextCount = Math.min(positions.length / 3, phone.matches ? PHONE_POINT_BUDGET : DESKTOP_POINT_BUDGET);
   if (count !== nextCount) {
@@ -246,9 +240,10 @@ function resize() {
   const centerY = height * (mobile ? .61 : .54);
   cloud.position.set((centerX-width*.5)/pixelsPerUnit,-(centerY-height*.5)/pixelsPerUnit,0);
   cloud.material.uniforms.uDpr.value = renderer.getPixelRatio();
-  cloud.material.uniforms.uSize.value = phone.matches ? 1.25 : 1.12;
+  cloud.material.uniforms.uSize.value = phone.matches ? 1.65 : 1.48;
   radius = Math.min(135, Math.max(65, Math.min(width, height) * .15)) * INFLUENCE_SCALE;
   stats.interactionRadiusPx = radius;
+  if (stats.ready && userPaused && !contextLost) renderer.render(scene, camera);
 }
 
 function scatter(dt) {
@@ -342,6 +337,7 @@ function scatter(dt) {
 function animate(now) {
   animationFrame = 0;
   if (contextLost || (!introAnimation && (!homeVisible || !presentationVisible)) || document.hidden) return;
+  if (userPaused && !introAnimation && scatterSettled) return;
   animationFrame = requestAnimationFrame(animate);
   const rawDt = (now-lastTime)/1000;
   const dt = Math.min(rawDt,.05); lastTime = now;
@@ -365,9 +361,6 @@ function animate(now) {
   cloud.rotation.set(.035+Math.sin(orbitTime*.04)*.025,yaw,0);
   cloud.updateMatrixWorld();
   scatter(dt); renderer.render(scene,camera);
-  // Copy the valid WebGL frame before its drawing buffer is cleared. Consumers
-  // share this animation clock instead of rendering another point-cloud frame.
-  for (const listener of frameListeners) listener(canvas);
   stats.frames++; sampleFrames++; sampleTime += rawDt;
   if (sampleTime >= 1) { stats.fps = Math.round(sampleFrames/sampleTime); sampleFrames = 0; sampleTime = 0; }
   if (stats.frames%15 === 0) {
@@ -387,10 +380,10 @@ async function loadPlanet() {
     const generated = await new Promise((resolve, reject) => {
       // The bundled generator is self-contained. A blob worker avoids another
       // network round trip and keeps all generation work off the UI thread.
-      const workerCode = `self.onmessage = () => {
+      const workerCode = `self.onmessage = ({ data: points }) => {
         const started = performance.now();
-        const binary = (${generatePlanet.toString()})();
-        self.postMessage({ binary, points: 220000, generationMs: performance.now() - started }, [binary]);
+        const binary = (${generatePlanet.toString()})(points);
+        self.postMessage({ binary, points, generationMs: performance.now() - started }, [binary]);
       };`;
       const workerURL = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
       let worker;
@@ -400,7 +393,7 @@ async function loadPlanet() {
       const timer = setTimeout(() => { cleanup(); reject(new Error('Planet worker timed out')); }, 5000);
       worker.onmessage = ({ data }) => { cleanup(); resolve(data); };
       worker.onerror = () => { cleanup(); reject(new Error('Planet worker unavailable')); };
-      worker.postMessage('generate');
+      worker.postMessage(DESKTOP_POINT_BUDGET);
     });
     if (!(generated.binary instanceof ArrayBuffer) || generated.points !== DESKTOP_POINT_BUDGET || generated.binary.byteLength !== generated.points * 16)
       throw new Error('Invalid generated geometry');
@@ -408,7 +401,7 @@ async function loadPlanet() {
   } catch {
     const response = await fetch(new URL('./assets/ringed-planet.points.bin?v=20261026-flow', import.meta.url), { signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error('Point-cloud fallback unavailable');
-    return { binary: await response.arrayBuffer(), points: DESKTOP_POINT_BUDGET, source: 'binary-fallback', generationMs: 0 };
+    return { binary: await response.arrayBuffer(), points: 220000, source: 'binary-fallback', generationMs: 0 };
   }
 }
 

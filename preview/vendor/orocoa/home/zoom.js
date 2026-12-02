@@ -1,5 +1,5 @@
 import { palette } from '../vi/palette.js';
-import { capturePointcloud, onPointcloudFrame } from './pointcloud.js';
+import { capturePointcloud } from './pointcloud.js';
 
 // Zoom into actual white ink, rather than the empty centre of the text box.
 // Geometry is measured only after a font/language/viewport change, never per frame.
@@ -16,12 +16,6 @@ export function createHomeZoom(home) {
   const cloudPaint = cloudFrame.getContext('2d', { alpha: false });
   let geometry, glyphs = [], chrome = [];
   let dirty = true, active = false, lastProgress = -1, dpr = 1;
-
-  onPointcloudFrame(source => {
-    if (!active || !geometry) return;
-    cloudPaint.drawImage(source, 0, 0, cloudFrame.width, cloudFrame.height);
-    draw(lastProgress);
-  });
 
   function measureText(element) {
     const source = element.querySelector('.scramble-source') || element;
@@ -114,12 +108,11 @@ export function createHomeZoom(home) {
       // Keep an antialiasing margin, then travel beyond the last visible edge.
       scale: Math.max(home.clientWidth, home.clientHeight) / (2 * Math.max(1, best.radius - 2)) * 1.22,
     };
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
     frame.width = cloudFrame.width = Math.ceil(geometry.width * dpr);
     frame.height = cloudFrame.height = Math.ceil(geometry.height * dpr);
     glyphs = [...home.querySelectorAll('.hello,.name')].flatMap(measureText);
     chrome = [...home.querySelectorAll('.languages button,#explore-label')].flatMap(measureText);
-    capture();
     dirty = false;
     lastProgress = -1;
   }
@@ -156,14 +149,13 @@ export function createHomeZoom(home) {
     invalidate() { dirty = true; },
     prepare() {
       measure();
-      if (geometry) draw(0); // Warm the text and image drawing path before input.
     },
     render(progress, reduced) {
       if (reduced || !geometry) { frame.style.opacity = 0; active = false; return false; }
       const visible = progress > 0 && progress < .84;
       if (visible) {
         if (dirty) measure();
-        if (!active && lastProgress <= 0) capture();
+        if (!active || lastProgress < 0) capture();
         if (progress !== lastProgress) draw(progress);
       }
       const exit = Math.min(1, Math.max(0, (progress - .76) / .08));

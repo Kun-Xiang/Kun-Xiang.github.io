@@ -1,7 +1,7 @@
 // Original procedural planet; runs off the main thread instead of downloading
 // 3.52 MB of samples. Geometry, surface bands and point density match the
 // Python source model. A fixed seed keeps the composition stable across visits.
-export function generatePlanet() {
+export function generatePlanet(count = 220000) {
   let state = 42817;
   const random = () => {
     let n = state += 0x6D2B79F5;
@@ -17,7 +17,6 @@ export function generatePlanet() {
     spare = Math.sin(angle) * radius;
     return Math.cos(angle) * radius;
   };
-  const count = 220000;
   const binary = new ArrayBuffer(count * 16);
   const data = new DataView(binary);
   const sinTilt = Math.sin(.68), cosTilt = Math.cos(.68);
@@ -37,7 +36,7 @@ export function generatePlanet() {
     }
     data.setUint8(offset + 15, Math.round(Math.max(0, Math.min(1, tone)) * 255));
   };
-  for (let i = 0; i < 110000; i++) {
+  for (let i = 0; i < count / 2; i++) {
     const latitude = random() * 2 - 1, angle = random() * Math.PI * 2;
     const radius = .735 + gaussian() * .0018;
     const side = Math.sqrt(1 - latitude * latitude);
@@ -50,7 +49,7 @@ export function generatePlanet() {
   for (const [start, end, amount, tone] of [
     [1, 1.17, 30000, .55], [1.19, 1.38, 55000, .88], [1.43, 1.53, 25000, .67],
   ]) {
-    for (let i = 0; i < amount; i++) {
+    for (let i = 0; i < amount * count / 220000; i++) {
       const radius = Math.sqrt(start * start + random() * (end * end - start * start));
       const angle = random() * Math.PI * 2, height = gaussian() * .003;
       const grooves = .78 + .22 * Math.sin(radius * 265) ** 2;

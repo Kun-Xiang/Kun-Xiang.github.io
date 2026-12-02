@@ -8,6 +8,8 @@ const source = readFileSync(new URL("../preview/vendor/orocoa/home/assets/planet
 const { generatePlanet } = await import("data:text/javascript;base64," + source.toString("base64"));
 const binary = generatePlanet();
 assert.equal(binary.byteLength, 220000 * 16);
+const reduced = generatePlanet(110000);
+assert.equal(reduced.byteLength, 110000 * 16);
 const data = new DataView(binary);
 let body = 0, phoneBody = 0;
 for (let i = 0; i < 220000; i++) {
