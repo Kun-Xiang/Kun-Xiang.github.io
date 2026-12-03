@@ -15,7 +15,7 @@ const escapeHTML = (value) =>
       ],
   );
 const contributionLabel = (paper) =>
-  paper.contribution?.kind === "core" ? "Core contributors" : "Equal contribution";
+  paper.contribution?.kind === "core" ? "Core Contributors" : "Equal contribution";
 const formatAuthors = (paper) => {
   const names = paper.authors.map((name) => {
     const text = name === "Kun Xiang"
@@ -28,13 +28,9 @@ const formatAuthors = (paper) => {
   });
   return names.slice(0, -1).join(", ") + ", and " + names.at(-1);
 };
-const contributionNote = (paper) => {
-  if (paper.contribution?.kind === "core" && paper.contribution.authors.includes("Kun Xiang"))
-    return '<p class="author-note">* Core contributors, including Kun Xiang.</p>';
-  return paper.contribution
-    ? `<p class="author-note">* ${contributionLabel(paper)}.</p>`
-    : "";
-};
+const contributionNote = (paper) => paper.contribution
+  ? `<p class="author-note">* ${contributionLabel(paper)}</p>`
+  : "";
 const linksHTML = (links) =>
   links
     .map(
