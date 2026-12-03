@@ -70,6 +70,12 @@ def main():
     if len(ids) != len(set(ids)):
         raise ValueError('Duplicate publication IDs')
     for paper in papers:
+        if paper['venue'].split(' · ')[0].lower() == 'technical report' and paper['type'] != 'technical-report':
+            raise ValueError(f"Use the technical-report filter category for {paper['id']}")
+        if paper['id'] == 'neso':
+            credit = paper.get('contribution', {})
+            if credit.get('kind') != 'core' or 'Kun Xiang' not in credit.get('authors', []):
+                raise ValueError("Credit Kun Xiang as a Neso core contributor (Appendix A)")
         if paper.get('image'):
             check_url('preview/app.js', paper['image'])
         if not paper['authors'] or not set(paper.get('contribution', {}).get('authors', [])).issubset(paper['authors']):

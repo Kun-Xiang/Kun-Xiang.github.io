@@ -4,7 +4,7 @@ export const publications = [
   {
     "id": "neso",
     "year": 2026,
-    "type": "preprint",
+    "type": "technical-report",
     "venue": "Technical report · 2026",
     "name": "Neso",
     "title": "Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning",
@@ -111,7 +111,7 @@ export const publications = [
   {
     "id": "rynnunify",
     "year": 2026,
-    "type": "preprint",
+    "type": "technical-report",
     "venue": "Technical report · 2026",
     "name": "RynnUnify",
     "title": "RynnUnify: Towards Unified Embodied Brain",

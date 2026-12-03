@@ -1,4 +1,4 @@
-import { publications } from "./data.js?v=20261203-neso";
+import { publications } from "./data.js?v=20261203-reports";
 import { researchDetails } from "./research.js?v=20261203-neso";
 import { pageScroll } from "./vendor/orocoa/assets/page-scroll.js";
 import { ready, navigate, updateChapter } from "./journey.js?v=20261202-zoom";
@@ -28,9 +28,13 @@ const formatAuthors = (paper) => {
   });
   return names.slice(0, -1).join(", ") + ", and " + names.at(-1);
 };
-const contributionNote = (paper) => paper.contribution
-  ? `<p class="author-note">* ${contributionLabel(paper)}.</p>`
-  : "";
+const contributionNote = (paper) => {
+  if (paper.contribution?.kind === "core" && paper.contribution.authors.includes("Kun Xiang"))
+    return '<p class="author-note">* Core contributors, including Kun Xiang.</p>';
+  return paper.contribution
+    ? `<p class="author-note">* ${contributionLabel(paper)}.</p>`
+    : "";
+};
 const linksHTML = (links) =>
   links
     .map(
