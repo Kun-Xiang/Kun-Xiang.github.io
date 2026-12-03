@@ -1,6 +1,53 @@
 // Launch-style research introductions grounded in the linked papers and official project pages.
 // Evidence coverage and version locators are recorded in RESEARCH_SOURCES.md.
 export const researchDetails = {
+  neso: {
+  "headline": "From simulation to a real robot arm.",
+  "deck": "Neso uses camera images and robot state to decide how to move, when to close the gripper, and whether to try again.",
+  "stats": [
+    {
+      "value": "4B / 27B",
+      "label": "model sizes"
+    },
+    {
+      "value": "71.6%",
+      "label": "Neso-4B on LIBERO-Spatial"
+    },
+    {
+      "value": "12 / 40",
+      "label": "successful real-robot trials with Neso-27B"
+    }
+  ],
+  "overview": [
+    "A grasp can miss even when the instruction is clear. Neso checks what happened after each command and uses the new observation to choose its next action.",
+    "Neso-27B learned on a simulated single-arm Franka. The team distilled successful trajectories into Neso-4B, then refined the smaller model with reinforcement learning."
+  ],
+  "highlights": [
+    {
+      "title": "Learn through interaction.",
+      "text": "Neso-27B trains on simulated tasks without expert demonstrations."
+    },
+    {
+      "title": "Reward partial progress.",
+      "text": "A tree of subtasks helps the agent explore, and verifiable intermediate goals provide feedback before the task is complete."
+    },
+    {
+      "title": "Transfer to real hardware.",
+      "text": "Without additional training, Neso-27B completed 12 of 40 trials across four unseen OpenARM tasks."
+    }
+  ],
+  "figureCaption": "Neso training and transfer overview from the MolinX technical report.",
+  "sources": [
+    {
+      "label": "Technical report and contributor list (Appendix A)",
+      "url": "https://arxiv.org/abs/2612.02557"
+    },
+    {
+      "label": "MolinX project and demonstrations",
+      "url": "https://molinx.com/research/neso/"
+    }
+  ]
+},
   rynnunify: {
   "stats": [
     {
@@ -56,54 +103,6 @@ export const researchDetails = {
   "headline": "Reason about what comes next.",
   "deck": "Meet RynnUnify: a 16B model connecting embodied understanding, video prediction, and long-horizon planning."
 },
-  seephyspro: {
-    stats: [
-      {
-        value: "1,000",
-        label: "seed physics problems",
-      },
-      {
-        value: "4,000",
-        label: "semantically aligned variants",
-      },
-      {
-        value: "4",
-        label: "levels of modality transfer",
-      },
-    ],
-    overview: [
-      "A physics problem should remain the same problem when its information moves into a diagram. Today’s models often struggle with that shift. SeePhys Pro makes the gap measurable by holding the physical system and answer fixed while changing where the evidence appears.",
-      "Starting from 1,000 seed problems, the benchmark creates 4,000 aligned variants across four levels. These separate the costs of reading structure, grounding variables, and processing fully visual input. Matched normal and blind RL experiments then test a harder question: do training gains reflect better visual grounding, or can they arise even when training images are masked?",
-    ],
-    highlights: [
-      {
-        title: "One problem. Four views.",
-        text: "Compare matched versions of the same question, from text-only physics to a fully visual problem.",
-      },
-      {
-        title: "Find the visual bottleneck.",
-        text: "Separate structural understanding from variable grounding and rendering costs. The evaluation identifies visual variable grounding as a major obstacle.",
-      },
-      {
-        title: "Put RL gains to the test.",
-        text: "Blind training can improve final-answer accuracy on unmasked validation data. Higher scores alone do not establish better use of visual evidence.",
-      },
-    ],
-    figureCaption:
-      "The four aligned input levels progressively transfer task-critical information from language into images.",
-    sources: [
-      {
-        label: "Paper · Benchmark design and training diagnostics (§3–6)",
-        url: "https://arxiv.org/html/2605.09266v1",
-      },
-      {
-        label: "Official project · Data, evaluation, and resources",
-        url: "https://seephyspro.github.io/",
-      },
-    ],
-    headline: "Same physics. Can AI still solve it?",
-    deck: "Meet SeePhys Pro: four versions of every problem that reveal whether physics reasoning survives the move from text to images.",
-  },
   atomthink: {
     stats: [
       {

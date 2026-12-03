@@ -2,6 +2,60 @@
 // PDF versions, evidence, and unresolved records: AUTHOR_AUDIT.md / author-audit.json.
 export const publications = [
   {
+    "id": "neso",
+    "year": 2026,
+    "type": "preprint",
+    "venue": "Technical report · 2026",
+    "name": "Neso",
+    "title": "Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning",
+    "authors": [
+      "Kehan Li",
+      "Kun Xiang",
+      "Zesen Cheng",
+      "Pengchong Qiao",
+      "Minghao Zhu",
+      "Bohan Hou",
+      "Xin Li",
+      "Minghua Zeng",
+      "Siteng Huang",
+      "Yaxi Zhao",
+      "Xu Wang",
+      "Siheng Li",
+      "Chengju Liu",
+      "Jianfei Yang",
+      "Deli Zhao",
+      "Mingxiu Chen"
+    ],
+    "contribution": {
+      "kind": "core",
+      "authors": [
+        "Kehan Li",
+        "Kun Xiang",
+        "Zesen Cheng",
+        "Pengchong Qiao",
+        "Minghao Zhu",
+        "Bohan Hou",
+        "Xin Li"
+      ]
+    },
+    "image": "assets/neso-overview.webp",
+    "summary": "Neso learns robot manipulation in simulation. Given an instruction, camera images, and the robot’s state, it issues commands and checks the result before its next move.",
+    "links": [
+      [
+        "Paper",
+        "https://arxiv.org/abs/2612.02557"
+      ],
+      [
+        "Project",
+        "https://molinx.com/research/neso/"
+      ],
+      [
+        "GitHub",
+        "https://github.com/molinx-ai/Neso"
+      ]
+    ]
+  },
+  {
     "id": "seechem",
     "year": 2027,
     "type": "conference",

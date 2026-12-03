@@ -1,5 +1,5 @@
-import { publications } from "./data.js?v=20261202-seechem";
-import { researchDetails } from "./research.js?v=20261026-authors";
+import { publications } from "./data.js?v=20261203-neso";
+import { researchDetails } from "./research.js?v=20261203-neso";
 import { pageScroll } from "./vendor/orocoa/assets/page-scroll.js";
 import { ready, navigate, updateChapter } from "./journey.js?v=20261202-zoom";
 import "./vendor/orocoa/fields/fields.js";
